@@ -34,7 +34,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipInputStream
 
-// PDFBox Android
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -68,7 +67,7 @@ private fun IraqiAIApp() {
     var input by remember { mutableStateOf("") }
     var attachments by remember { mutableStateOf(listOf<ChatAttachment>()) }
     var serverUrl by remember {
-        mutableStateOf("http://127.0.0.1:8080/v1/chat/completions")
+        mutableStateOf("http://127.0.0.1:8765/v1/chat/completions")
     }
     var busy by remember { mutableStateOf(false) }
     var loadingFiles by remember { mutableStateOf(false) }
@@ -149,7 +148,7 @@ private fun IraqiAIApp() {
                         )
                         .padding(12.dp)
                 ) {
-                    Text("رابط محرك الذكاء الاصطناعي", color = Color.White)
+                    Text("رابط IALE API", color = Color.White)
                     Spacer(Modifier.height(8.dp))
 
                     BasicTextField(
@@ -169,7 +168,7 @@ private fun IraqiAIApp() {
                     )
 
                     Text(
-                        "الافتراضي: http://127.0.0.1:8080/v1/chat/completions",
+                        "الافتراضي: http://127.0.0.1:8765/v1/chat/completions",
                         color = Color(0xFF9AA4B2),
                         fontSize = 11.sp
                     )
@@ -426,7 +425,7 @@ private fun IraqiAIApp() {
             Spacer(Modifier.height(5.dp))
 
             Text(
-                "يعمل محلياً عند ربطه بمحرك Termux",
+                "يعمل محلياً عند ربطه بـ IALE في Termux",
                 color = Color(0xFF697586),
                 fontSize = 10.sp,
                 textAlign = TextAlign.Center,
@@ -451,7 +450,6 @@ private fun readAttachment(
         else "ملف مرفق"
     } ?: "ملف مرفق"
 
-    // Images
     if (mime.startsWith("image/")) {
         val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw Exception("تعذر قراءة الصورة")
@@ -471,7 +469,6 @@ private fun readAttachment(
 
     val lowerName = name.lowercase()
 
-    // PDF
     if (mime == "application/pdf" || lowerName.endsWith(".pdf")) {
         PDFBoxResourceLoader.init(context.applicationContext)
 
@@ -488,7 +485,6 @@ private fun readAttachment(
         )
     }
 
-    // DOCX
     if (
         lowerName.endsWith(".docx") ||
         mime.contains("wordprocessingml")
@@ -527,7 +523,6 @@ private fun readAttachment(
         )
     }
 
-    // Text files
     val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
         ?: throw Exception("تعذر قراءة الملف")
 
@@ -635,7 +630,6 @@ private suspend fun askModel(
             ?: "المحرك رجّع استجابة غير مفهومة: $response"
 
     } catch (e: Exception) {
-        "ما كدرت أتصل بمحرك الذكاء الاصطناعي. " +
-                "تأكد أن Termux والمحرك يعملان.\nالتفاصيل: ${e.message}"
+        "ما كدرت أتصل بـ IALE. تأكد أن Termux وواجهة IALE API يعملان.\nالتفاصيل: ${e.message}"
     }
 }
