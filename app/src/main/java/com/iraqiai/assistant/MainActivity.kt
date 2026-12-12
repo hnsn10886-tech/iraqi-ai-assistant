@@ -33,9 +33,11 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipInputStream
+
+// PDFBox Android
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
-import org.apache.pdfbox.pdmodel.PDDocument
-import org.apache.pdfbox.text.PDFTextStripper
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.text.PDFTextStripper
 
 private data class ChatAttachment(
     val name: String,
@@ -449,6 +451,7 @@ private fun readAttachment(
         else "ملف مرفق"
     } ?: "ملف مرفق"
 
+    // Images
     if (mime.startsWith("image/")) {
         val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw Exception("تعذر قراءة الصورة")
@@ -468,6 +471,7 @@ private fun readAttachment(
 
     val lowerName = name.lowercase()
 
+    // PDF
     if (mime == "application/pdf" || lowerName.endsWith(".pdf")) {
         PDFBoxResourceLoader.init(context.applicationContext)
 
@@ -477,9 +481,14 @@ private fun readAttachment(
             }
         } ?: throw Exception("تعذر قراءة PDF")
 
-        return ChatAttachment(name, mime, textContent = text)
+        return ChatAttachment(
+            name = name,
+            mimeType = mime,
+            textContent = text
+        )
     }
 
+    // DOCX
     if (
         lowerName.endsWith(".docx") ||
         mime.contains("wordprocessingml")
@@ -518,6 +527,7 @@ private fun readAttachment(
         )
     }
 
+    // Text files
     val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
         ?: throw Exception("تعذر قراءة الملف")
 
